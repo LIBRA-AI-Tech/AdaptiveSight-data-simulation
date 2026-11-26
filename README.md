@@ -25,7 +25,7 @@ The datasets are public. The scripts download them; they are not redistributed h
 
 | Site | Dataset | Days used | Licence |
 |---|---|---|---|
-| ATC shopping mall, Osaka (retail) | ATC pedestrian tracking dataset — Brščić, D., Kanda, T., Ikeda, T., & Miyashita, T. (2013). Person tracking in large public spaces using 3-D range sensors. *IEEE Transactions on Human-Machine Systems*, 43(6), 522–534. [doi:10.1109/THMS.2013.2283945](https://doi.org/10.1109/THMS.2013.2283945) · [dataset page](https://dil.atr.jp/crest2010_HRI/ATC_dataset/) | 20 days (10 Wednesdays, 10 Sundays), 24 Oct 2012 – 6 Jan 2013 | See the dataset page |
+| ATC shopping mall, Osaka (retail) | ATC pedestrian tracking dataset — Brščić, D., Kanda, T., Ikeda, T., & Miyashita, T. (2013). Person tracking in large public spaces using 3-D range sensors. *IEEE Transactions on Human-Machine Systems*, 43(6), 522–534. [doi:10.1109/THMS.2013.2283945](https://doi.org/10.1109/THMS.2013.2283945) · [dataset page](https://dil.atr.jp/crest2010_HRI/ATC_dataset/) | 20 days (10 Wednesdays, 10 Sundays), 24 Oct 2012 – 6 Jan 2013 | Custom academic/non-commercial use licence (see the dataset page) |
 | Havlíčkův Brod station hall (railway) | Apeltauer, T., Uhlik, O., Apeltauer, J., & Juřík, V. (2024). Spatiotemporal trajectories of pedestrian mobility at the train station. *Scientific Data*, 11. [doi:10.1038/s41597-024-04071-9](https://doi.org/10.1038/s41597-024-04071-9) · [figshare](https://doi.org/10.6084/m9.figshare.27058384) | 28 consecutive days from 6 Mar 2023, all five HB hall cameras | CC BY 4.0 |
 
 Disk space: about 13 GB for the downloads (ATC 8.7 GB, Czech 3.7 GB) and 0.5 GB for the cache.
