@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "AdaptiveSight D3.2 footfall replay simulation"
+version: 1.0.0
+date-released: 2026-11-30
+license: MIT
+authors:
+  - name: "Libra AI Technologies"
+references:
+  - type: article
+    title: "Person tracking in large public spaces using 3-D range sensors"
+    authors: [{family-names: Brščić, given-names: D.}, {family-names: Kanda, given-names: T.}, {family-names: Ikeda, given-names: T.}, {family-names: Miyashita, given-names: T.}]
+    journal: "IEEE Transactions on Human-Machine Systems"
+    year: 2013
+    doi: 10.1109/THMS.2013.2283945
+  - type: article
+    title: "Spatiotemporal trajectories of pedestrian mobility at the train station: evidence of 24 million trajectories"
+    authors: [{family-names: Apeltauer, given-names: T.}, {family-names: Uhlik, given-names: O.}, {family-names: Apeltauer, given-names: J.}, {family-names: Juřík, given-names: V.}]
+    journal: "Scientific Data"
+    year: 2024
+    doi: 10.1038/s41597-024-04071-9
