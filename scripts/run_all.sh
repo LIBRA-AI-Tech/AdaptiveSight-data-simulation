@@ -12,7 +12,7 @@ mkdir -p "$OUT/logs"
     for seed in 7 8 9; do echo "--scenario $sc --seed $seed"; done
     for v in "--p-look 0.35" "--p-look 0.53" "--look-mean 0.7" "--look-mean 2.0" \
              "--gaze-fp 0.05" "--gaze-fp 0.15" "--gaze-fn 0.025" "--gaze-fn 0.10" \
-             "--recall 0.80" "--recall 0.95" "--delay 0.4" \
+             "--recall 0.80" "--recall 0.95" "--delay 0.4" "--wake-delay 0.23" \
              "--look-start-bias 1" "--look-start-bias 6"; do
       echo "--scenario $sc $v --seed 7"
     done

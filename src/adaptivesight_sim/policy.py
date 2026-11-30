@@ -14,6 +14,7 @@ def run_policy(demand: np.ndarray, cfg: PolicyConfig) -> np.ndarray:
     No signal for stale_s: commit LOW.
     A committed change reaches the panel delay_s later when brighter, delay_down_s later
     when dimmer (default: the same). Counted in whole frames.
+    From OFF (level 0), wake_rise_s / wake_delay_s apply instead of rise_s / delay_s when set.
 
     Frame-exact, but jumps over stretches of constant demand with nothing
     pending (most of a day), so long days at 20 Hz stay cheap.
@@ -21,6 +22,12 @@ def run_policy(demand: np.ndarray, cfg: PolicyConfig) -> np.ndarray:
     rise_f, dim_f = cfg.frames(cfg.rise_s), cfg.frames(cfg.dim_grace_s)
     delay_f, stale_f = cfg.frames(cfg.delay_s), cfg.frames(cfg.stale_s)
     down_f = cfg.frames(cfg.delay_down_s) if cfg.delay_down_s is not None else delay_f
+    wake_rise_f = cfg.frames(cfg.wake_rise_s) if cfg.wake_rise_s is not None else rise_f
+    wake_delay_f = cfg.frames(cfg.wake_delay_s) if cfg.wake_delay_s is not None else delay_f
+
+    def rise_of(level):   # (debounce, delay) frames of a rise from a level
+        return (wake_rise_f, wake_delay_f) if level == 0 else (rise_f, delay_f)
+
     demand = np.asarray(demand)
     n = len(demand)
     state = np.empty(n, np.int8)
@@ -40,11 +47,12 @@ def run_policy(demand: np.ndarray, cfg: PolicyConfig) -> np.ndarray:
                 up = down = stale = 0
                 k = e
                 continue
-            need = (rise_f - up) if d > cur else (dim_f - down)
+            rf, df = rise_of(cur)
+            need = (rf - up) if d > cur else (dim_f - down)
             if k + need - 1 < e:          # commit inside this run
                 kc = k + need - 1
                 state[k:kc + 1] = cur
-                pending[kc + (delay_f if d > cur else down_f)] = d
+                pending[kc + (df if d > cur else down_f)] = d
                 up = down = stale = 0
                 k = kc + 1
                 continue
@@ -73,8 +81,9 @@ def run_policy(demand: np.ndarray, cfg: PolicyConfig) -> np.ndarray:
             up, down = 0, down + 1
         else:
             up = down = 0
-        if up >= rise_f or down >= dim_f:
-            pending[k + (delay_f if d > cur else down_f)] = d
+        rf, df = rise_of(cur)
+        if up >= rf or down >= dim_f:
+            pending[k + (df if d > cur else down_f)] = d
             up = down = 0
         k += 1
     return state

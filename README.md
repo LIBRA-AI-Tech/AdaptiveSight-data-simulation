@@ -13,8 +13,8 @@ signage panel:
 
 For each screen and day, the simulation measures:
 
-- the **energy saving** against the baseline (KPI-3);
-- the **attention retention** (KPI-4): the share of looks of at least 1 s during which the panel
+- the **energy saving** against the baseline;
+- the **attention retention**: the share of looks of at least 1 s during which the panel
   was on for at least 0.5 s;
 - the **IAB 1 s retention**: the share of looks of at least 1 s during which the panel was on for
   at least 1 s.
@@ -80,9 +80,9 @@ from the trajectories, run `python -m adaptivesight_sim.simulate --scenario <sit
 
 | File | Content |
 |---|---|
-| `final_table.md`, `.csv` | Energy %, KPI-4 % and IAB 1 s %, for busy screens, other screens and all screens, with 95 % intervals |
-| `tornado.png`, `.csv` | One-at-a-time sensitivity of the energy saving and KPI-4 (both sites pooled; per-site values in the CSV) |
-| `energy_retention_tradeoff.png` | Energy saving against KPI-4, per site |
+| `final_table.md`, `.csv` | Energy saving %, attention retention % and IAB 1 s %, for busy screens, other screens and all screens, with 95 % intervals |
+| `tornado.png`, `.csv` | One-at-a-time sensitivity of the energy saving and attention retention (both sites pooled; per-site values in the CSV) |
+| `energy_retention_tradeoff.png` | Energy saving against attention retention, per site |
 | `hourly_profiles.png` | Occupancy and energy saving per hour of the day |
 | `breakeven_power.png` | AdaptiveSight device power at which it ties the presence sensor, per screen |
 | `screen_difference.png` | AdaptiveSight minus presence-sensor saving, per screen |
@@ -108,7 +108,9 @@ new runs: see `python -m adaptivesight_sim.analyze --help`.
    screen read as gaze (the gaze model's bias towards "looking"). There are no false detections.
 5. **Policy.** A state machine on a 20 Hz clock. AdaptiveSight goes up after a 4-frame debounce at
    14 fps and a 0.24 s delay (gaze result and panel write), and down after a 3 s grace time and a
-   0.06 s write. The presence sensor goes up after 0.2 s and a 0.06 s write.
+   0.06 s write. The presence sensor goes up after 0.2 s and a 0.06 s write. Both wake from OFF on
+   the first detection, without the debounce: AdaptiveSight after 0.21 s (pipeline result and
+   panel write; 0.23 s in the sensitivity runs), the presence sensor after the 0.06 s write.
 6. **Power.** Panel power comes from the measured power curve of the AdaptiveSight lab rig, minus
    24 W of compute: 20 % = 47.6 W, 50 % = 75.4 W, 90 % = 114.3 W, 100 % = 124.8 W, picture off =
    8.8 W. AdaptiveSight adds 24 W while the panel is on and uses 31.9 W in total with the panel

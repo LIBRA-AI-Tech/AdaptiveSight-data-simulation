@@ -9,7 +9,7 @@ here, not in the runs:
     presence        ideal presence sensor, plus --presence-device-w always on (default 1 W);
     AdaptiveSight   plus its compute while the panel is on (--as-compute-w, 24 W), and the
                     measured rig total with the panel OFF (--as-off-w, 31.9 W).
-Energy % = saving against the baseline. KPI-4 % = share of true looks of at least 1 s with the
+Energy % = saving against the baseline. Retention % = share of true looks of at least 1 s with the
 panel on (any level but OFF) for at least 0.5 s of it. IAB 1 s % = the panel on for at least 1 s
 of a look of at least 1 s. Intervals are 95 %, from a two-way bootstrap over days and screens.
 A screen is busy when its zone is occupied at or above the break-even occupancy: the lowest
@@ -25,8 +25,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from adaptivesight_sim.config import (ADAPTIVE_DELAY_S, ADAPTIVE_OFF_RIG_W, BASE_W, COMPUTE_W, OFF_W,
-                                      PRESENCE_DEVICE_W, LookModel, SensorModel, panel_watts)
+from adaptivesight_sim.config import (ADAPTIVE_DELAY_S, ADAPTIVE_OFF_RIG_W, ADAPTIVE_WAKE_DELAY_S, BASE_W,
+                                      COMPUTE_W, OFF_W, PRESENCE_DEVICE_W, LookModel, SensorModel, panel_watts)
 from adaptivesight_sim.scenarios import SITES
 
 PANEL = {"presence": [OFF_W, panel_watts(20), panel_watts(100)],
@@ -40,7 +40,8 @@ INPUTS = {"p_look": ("Share of passers who look", LookModel.p_look),
           "gaze_fp": ("Gaze false positives", SensorModel.gaze_fp),
           "gaze_fn": ("Gaze false negatives", SensorModel.gaze_fn),
           "recall": ("Detector recall", SensorModel.recall),
-          "delay": ("AdaptiveSight delay (s)", ADAPTIVE_DELAY_S),
+          "delay": ("Delay of brightness increases (s)", ADAPTIVE_DELAY_S),
+          "wake_delay": ("Wake delay from OFF (s)", ADAPTIVE_WAKE_DELAY_S),
           "look_start_bias": ("Look start bias towards entry (β)", LookModel.start_bias)}
 TIE_PTS = 1.0
 
@@ -82,13 +83,13 @@ def strategy_watts(base: str, hw: dict) -> np.ndarray:
 
 
 def screen_days(csv: Path, hw: dict) -> pd.DataFrame:
-    """Rows of one run with energy saving (_E), KPI-4 (_R) and IAB 1 s (_R1) in % per strategy."""
+    """Rows of one run with energy saving (_E), attention retention (_R) and IAB 1 s (_R1) in % per strategy."""
     r = pd.read_csv(csv)
     for s in [c[:-len("_share_0")] for c in r.columns if c.endswith("_share_0")]:
         w = strategy_watts(s, hw)
         shares = r[[f"{s}_share_{k}" for k in range(len(w))]].to_numpy()
         r[f"{s}_E"] = 100 * (1 - (shares * w).sum(axis=1) / BASE_W)
-        r[f"{s}_R"] = 100 * r[f"{s}_kept_kpi4"]
+        r[f"{s}_R"] = 100 * r[f"{s}_kept_05s"]
         r[f"{s}_R1"] = 100 * r[f"{s}_kept_1s"]
     return r
 
@@ -154,20 +155,19 @@ def _save(fig, out: Path, name: str):
 
 
 def fig_tornado(tor: pd.DataFrame, out: Path):
-    """Both sites pooled: energy saving (left) and KPI-4 retention (right)."""
+    """Both sites pooled: energy saving (left) and attention retention (right)."""
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, 2, figsize=(8.4, 1.2 + 0.38 * tor.input.nunique()), squeeze=False)
     order = None
-    for ax, metric, kpi in zip(axes[0], ("E", "R"), (30.0, 100.0)):
+    for ax, metric in zip(axes[0], ("E", "R")):
         t = tor[tor.metric == metric].copy()
         base = t.base_value.iloc[0]
         t["span"] = (t.high_value - t.low_value).abs()
-        if order is None:                 # order by energy span, kept for the KPI-4 panel
+        if order is None:                 # order by energy span, kept for the retention panel
             order = list(t.sort_values("span").input)
         t = t.set_index("input").loc[order].reset_index()
         y = np.arange(len(t))
-        xs = np.r_[t.low_value, t.high_value, base, kpi]
-        x0, x1 = (28.0, 38.0) if metric == "E" else (96.0, 100.0)   # fixed ranges, KPI line in view
+        x0, x1 = (28.0, 38.0) if metric == "E" else (96.0, 100.0)   # fixed ranges
         off = 0.012 * (x1 - x0)
         for yi, row in zip(y, t.itertuples()):
             (lo, lo_lab), (hi, hi_lab) = sorted([(row.low_value, row.low_label), (row.high_value, row.high_label)])
@@ -176,19 +176,15 @@ def fig_tornado(tor: pd.DataFrame, out: Path):
             ax.text(lo - off, yi, lo_lab, ha="right", va="center", fontsize=6, color=INK2, bbox=box, zorder=4)
             ax.text(hi + off, yi, hi_lab, ha="left", va="center", fontsize=6, color=INK2, bbox=box, zorder=4)
         ax.axvline(base, color=INK, lw=1)
-        ax.axvline(kpi, color=INK2, lw=1, ls="--")
         ax.set_yticks(y, t.label if metric == "E" else [""] * len(t))
-        ax.set_xlabel("Energy saving, both sites (%)" if metric == "E" else "Attention retention, KPI-4, both sites (%)")
-        ax.set_title("Energy (KPI-3)" if metric == "E" else "Attention retention (KPI-4)", loc="left", pad=14)
+        ax.set_xlabel("Energy saving, both sites (%)" if metric == "E" else "Attention retention, both sites (%)")
+        ax.set_title("Energy saving" if metric == "E" else "Attention retention", loc="left", pad=14)
         ax.set_xlim(x0, x1)
         ax.set_ylim(-1.1, len(t) - 0.4)
         ax.grid(axis="y", visible=False)
         tr = ax.get_xaxis_transform()
         ax.text(base, 1.01, f"base {base:.{1 if metric == 'E' else 2}f}", transform=tr, fontsize=6, color=INK,
                 ha="center", va="bottom")
-        ax.text(kpi, 0.01, " KPI-3 30 %" if metric == "E" else "KPI-4 100 % ", transform=tr, fontsize=6,
-                color=INK2, ha="left" if metric == "E" else "right", va="bottom",
-                bbox=dict(facecolor="white", edgecolor="none", pad=0.6), zorder=4)
     fig.tight_layout()
     _save(fig, out, "tornado")
 
@@ -240,7 +236,7 @@ def fig_difference(sc: pd.DataFrame, out: Path):
 
 
 def fig_tradeoff(points: pd.DataFrame, out: Path):
-    """Energy saving against KPI-4 retention, per strategy and site."""
+    """Energy saving against attention retention, per strategy and site."""
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, points.site.nunique(), figsize=(3.4 * points.site.nunique(), 2.6), squeeze=False)
     for ax, (site, g) in zip(axes[0], points.groupby("site")):
@@ -248,9 +244,8 @@ def fig_tradeoff(points: pd.DataFrame, out: Path):
             ax.errorbar(p.E, p.R, xerr=[[p.E - p.E_lo], [p.E_hi - p.E]], yerr=[[p.R - p.R_lo], [p.R_hi - p.R]],
                         fmt="D", color=C_PRES if p.strategy == "presence" else C_AS, ms=5, mec="white",
                         mew=0.6, elinewidth=1, capsize=0, label=LABEL[p.strategy])
-        ax.axvline(30, color=INK2, lw=1, ls="--")
         ax.set_xlabel("Energy saving vs 100 % panel (%)")
-        ax.set_ylabel("Attention retention, KPI-4 (%)")
+        ax.set_ylabel("Attention retention (%)")
         ax.ticklabel_format(axis="y", useOffset=False)
         ax.set_title(SITES.get(site, site), loc="left")
     h, l = axes[0][0].get_legend_handles_labels()
@@ -326,12 +321,12 @@ def analyze(runs: Path, out: Path, hw: dict, B: int = 1000, busy_occ: float | No
     table, points = [], []
     for site in list(base_sd.scenario.unique()) + ["all"]:
         d = base_sd if site == "all" else base_sd[base_sd.scenario == site]
-        for name, g in [("Busy", d[d.busy]), ("Not busy", d[~d.busy]), ("Aggregate (KPI)", d)]:
+        for name, g in [("Busy", d[d.busy]), ("Not busy", d[~d.busy]), ("All screens", d)]:
             n = g.screen.nunique() if site != "all" else len(g.groupby(["scenario", "screen"]))
             row = {"Site": SITES.get(site, "All sites"), "Screens": n, "Row": name}
             for s, title in zip(PAIR, ("Presence sensor", "AdaptiveSight")):
                 row[f"{title} Energy %"] = fmt(boot_mean(g, f"{s}_E", B, rng)) if len(g) else "–"
-                row[f"{title} KPI-4 %"] = fmt(boot_mean(g, f"{s}_R", B, rng)) if len(g) else "–"
+                row[f"{title} Retention %"] = fmt(boot_mean(g, f"{s}_R", B, rng)) if len(g) else "–"
                 row[f"{title} IAB 1 s %"] = fmt(boot_mean(g, f"{s}_R1", B, rng)) if len(g) else "–"
             table.append(row)
         if site != "all":
@@ -341,7 +336,7 @@ def analyze(runs: Path, out: Path, hw: dict, B: int = 1000, busy_occ: float | No
                                "R": r_[0], "R_lo": r_[1], "R_hi": r_[2]})
     table = pd.DataFrame(table)
 
-    # tornado: AdaptiveSight saving and KPI-4 per one-at-a-time run, per site and pooled
+    # tornado: AdaptiveSight saving and retention per one-at-a-time run, per site and pooled
     tor, tg = [], meta[meta.role == "tornado"]
     for site, g in tg.groupby("site"):
         for metric in ("E", "R"):

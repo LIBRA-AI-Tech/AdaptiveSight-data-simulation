@@ -48,18 +48,27 @@ class PolicyConfig:
     delay_s: float = 0.06      # command -> panel change when going up
     delay_down_s: float | None = None  # ... when going down; None = same as delay_s
     stale_s: float = 2.0       # no fresh signal for this long -> LOW
+    # wake from OFF; None = the same as rise_s / delay_s
+    wake_rise_s: float | None = None
+    wake_delay_s: float | None = None
 
     def frames(self, seconds: float) -> int:
         return max(1, round(seconds * self.hz))
 
 
+# Both strategies wake from OFF on a single detection, without the rise debounce.
 # Ideal presence sensor: no inference, only the panel write (50-60 ms).
-PRESENCE_POLICY = PolicyConfig(delay_s=0.06)
+PRESENCE_POLICY = PolicyConfig(delay_s=0.06, wake_rise_s=0.0)
 # AdaptiveSight: 4-frame debounce at 14 fps (the first gaze result is inside the delay, plus
 # 3 frames); going up waits for the gaze result (~180 ms) and the write; going down only for
 # the write. The 0.4 s delay is the upper bound used in the sensitivity analysis.
 ADAPTIVE_DELAY_S = 0.24
-ADAPTIVE_POLICY = PolicyConfig(rise_s=3 / 14, delay_s=ADAPTIVE_DELAY_S, delay_down_s=0.06)
+# The wake from OFF waits for one pipeline result (~180 ms) and the write: 0.21 s with the median
+# write (33 ms), 0.23 s with a 50 ms write (sensitivity analysis). The 20 Hz clock rounds these to
+# 0.20 s and 0.25 s.
+ADAPTIVE_WAKE_DELAY_S = 0.21
+ADAPTIVE_POLICY = PolicyConfig(rise_s=3 / 14, delay_s=ADAPTIVE_DELAY_S, delay_down_s=0.06,
+                               wake_rise_s=0.0, wake_delay_s=ADAPTIVE_WAKE_DELAY_S)
 
 # --- viewing zone ------------------------------------------------------------------------------
 
@@ -100,6 +109,6 @@ VISIT_GAP_S = 1.0
 
 # --- impressions -------------------------------------------------------------------------------
 MIN_LOOK_S = 0.2       # shorter looks are not impressions
-KPI4_MIN_LOOK_S = 1.0  # KPI-4: a look of at least 1 s ...
-KPI4_MIN_LIT_S = 0.5   # ... with the panel on for at least 0.5 s of it
+RETAIN_MIN_LOOK_S = 1.0  # attention retention: a look of at least 1 s ...
+RETAIN_MIN_LIT_S = 0.5   # ... with the panel on for at least 0.5 s of it
 IAB_MIN_S = 1.0        # IAB/MRC minimum exposure (IAB DOOH Measurement Guide, 2025, p. 14)

@@ -15,7 +15,7 @@ Strategies (same 8 m / 100 deg zone, 20 Hz policy clock):
 
 Per screen-day the run records, for each strategy, the share of time at each level (so energy
 for any hardware profile is computed afterwards, in adaptivesight_sim.analyze) and the share of
-true looks kept under KPI-4 (look >= 1 s, panel on >= 0.5 s of it) and IAB 1 s (look >= 1 s,
+true looks kept under attention retention (look >= 1 s, panel on >= 0.5 s of it) and IAB 1 s (look >= 1 s,
 panel on >= 1 s of it). Each run writes <tag>.csv, <tag>_hourly.csv and a <tag>.json manifest.
 """
 from __future__ import annotations
@@ -33,7 +33,7 @@ import pandas as pd
 from adaptivesight_sim import datasets
 from adaptivesight_sim import scenarios as S
 from adaptivesight_sim.config import (ADAPTIVE_OFF_RIG_W, ADAPTIVE_POLICY, COMPUTE_W, CTRL_HZ, HZ,
-                                      IAB_MIN_S, KPI4_MIN_LIT_S, KPI4_MIN_LOOK_S, MIN_LOOK_S, OFF_W,
+                                      IAB_MIN_S, RETAIN_MIN_LIT_S, RETAIN_MIN_LOOK_S, MIN_LOOK_S, OFF_W,
                                       PRESENCE_POLICY, SLEEP_S, UP, VISIT_GAP_S,
                                       LookModel, SensorModel, ZoneConfig, panel_watts)
 from adaptivesight_sim.policy import run_policy
@@ -133,8 +133,8 @@ def score(att: np.ndarray, looks: np.ndarray, hour: np.ndarray,
         # time with the panel on (any level but OFF) during each true look
         cum = np.concatenate([[0], np.cumsum(state >= 1)])
         lit = (cum[looks[:, 1] + 1] - cum[looks[:, 0]]) / CTRL_HZ
-        k4, iab = dur >= KPI4_MIN_LOOK_S, dur >= IAB_MIN_S
-        out[f"{name}_kept_kpi4"] = (lit[k4] >= KPI4_MIN_LIT_S).mean() if k4.any() else np.nan
+        ret, iab = dur >= RETAIN_MIN_LOOK_S, dur >= IAB_MIN_S
+        out[f"{name}_kept_05s"] = (lit[ret] >= RETAIN_MIN_LIT_S).mean() if ret.any() else np.nan
         out[f"{name}_kept_1s"] = (lit[iab] >= IAB_MIN_S).mean() if iab.any() else np.nan
     hourly["occupied"] = np.bincount(hour, weights=detected / CTRL_HZ / 3600, minlength=24)
     hourly["hours"] = np.bincount(hour, minlength=24) / CTRL_HZ / 3600
@@ -236,7 +236,10 @@ def main():
     ap.add_argument("--recall", type=float, default=SensorModel.recall, help="detector recall")
     ap.add_argument("--gaze-fp", type=float, default=SensorModel.gaze_fp, help="gaze false-positive rate")
     ap.add_argument("--gaze-fn", type=float, default=SensorModel.gaze_fn, help="gaze false-negative rate")
-    ap.add_argument("--delay", type=float, default=ADAPTIVE_POLICY.delay_s, help="AdaptiveSight delay going up, s")
+    ap.add_argument("--delay", type=float, default=ADAPTIVE_POLICY.delay_s,
+                    help="AdaptiveSight delay of the brightness increases (not the wake), s")
+    ap.add_argument("--wake-delay", type=float, default=ADAPTIVE_POLICY.wake_delay_s,
+                    help="AdaptiveSight delay of the wake from OFF, s")
     ap.add_argument("--tag", help="run name (default: built from the settings)")
     a = ap.parse_args()
     if a.place_only:
@@ -244,10 +247,11 @@ def main():
         return
     sensor = SensorModel(a.recall, a.gaze_fp, a.gaze_fn)
     looks = LookModel(a.p_look, a.look_mean, start_bias=a.look_start_bias)
-    policy = replace(ADAPTIVE_POLICY, delay_s=a.delay)
+    policy = replace(ADAPTIVE_POLICY, delay_s=a.delay, wake_delay_s=a.wake_delay)
     res, hourly = run(a.scenario, a.data, a.seed, sensor, looks, policy, a.days_per_type)
 
-    inputs = ("p_look", "look_mean", "look_start_bias", "recall", "gaze_fp", "gaze_fn", "delay", "days_per_type")
+    inputs = ("p_look", "look_mean", "look_start_bias", "recall", "gaze_fp", "gaze_fn", "delay", "wake_delay",
+              "days_per_type")
     defaults = vars(ap.parse_args(["--scenario", a.scenario]))
     changed = [f"{k.replace('_', '')}{getattr(a, k):g}" for k in inputs if getattr(a, k) != defaults[k]]
     tag = a.tag or "_".join([a.scenario, *changed, f"seed{a.seed}"])
@@ -261,7 +265,7 @@ def main():
                 "sensor": asdict(sensor), "looks": asdict(looks), "adaptive_policy": asdict(policy),
                 "presence_policy": asdict(PRESENCE_POLICY), "watts": {k: v.tolist() for k, v in WATTS.items()}}
     (a.out / f"{tag}.json").write_text(json.dumps(manifest, indent=1))
-    print(res[["occupied_true", "looks_per_entrant", "adaptive_kept_kpi4", "adaptive_kept_1s"]].mean().round(4).to_string())
+    print(res[["occupied_true", "looks_per_entrant", "adaptive_kept_05s", "adaptive_kept_1s"]].mean().round(4).to_string())
     print(f"wrote {a.out / tag}.csv (+ _hourly.csv, .json)")
 
 
