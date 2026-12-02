@@ -1,6 +1,6 @@
 """Model constants: panel power, policy timing, viewing zone, look and sensor models.
 
-Sources (see README, "Model inputs"):
+Sources (see README, "Method"):
   * panel power: lab-rig power curve (ELIAS AdaptiveSight D2.1 Part 2), minus 24 W of compute;
   * AdaptiveSight rig with the panel OFF: measured 31.9 W;
   * policy timing: policy engine v1.0 (D2.1 Part 3), updated to v1.1;
@@ -36,6 +36,10 @@ BASE_W = panel_watts(100)        # baseline: panel at 100 %, no device
 # --- policy ----------------------------------------------------------------------------------
 SLEEP_S = 20.0                   # OFF once nobody has been detected for this long
 
+# Attention levels of the policy engine. Note: simulate.py shifts them up by one and feeds
+# run_policy ordinal panel levels 0 = OFF, 1 = LOW, 2 = MID, 3 = HIGH. Inside run_policy the
+# value 0 (named LOW here) therefore means OFF. Its no-signal path, which commits LOW, is never
+# taken in this repository, because simulate.py never emits NO_SIGNAL.
 LOW, MID, HIGH = 0, 1, 2
 NO_SIGNAL = -1  # frame without a fresh inference result
 

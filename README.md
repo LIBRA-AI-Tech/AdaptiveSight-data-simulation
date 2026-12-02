@@ -146,5 +146,11 @@ The code is released under the MIT licence (see `LICENSE`). The datasets keep th
 
 ## Acknowledgement
 
-This work is part of the AdaptiveSight project, funded through the ELIAS cascade-funding
-programme. <!-- TODO: add the grant statement required by the ELIAS Sub Grant Agreement. -->
+This work is part of the AdaptiveSight project, funded through the 2nd Open Call of the ELIAS
+(European Lighthouse of AI for Sustainability) cascade-funding programme. ELIAS has received
+funding from the European Union's Horizon Europe research and innovation programme under
+grant agreement No 101120237.
+
+Funded by the European Union. Views and opinions expressed are however those of the author(s)
+only and do not necessarily reflect those of the European Union. Neither the European Union nor
+the granting authority can be held responsible for them.
