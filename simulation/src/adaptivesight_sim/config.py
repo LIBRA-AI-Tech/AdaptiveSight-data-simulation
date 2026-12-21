@@ -1,9 +1,9 @@
 """Model constants: panel power, policy timing, viewing zone, look and sensor models.
 
 Sources (see README, "Method"):
-  * panel power: lab-rig power curve (ELIAS AdaptiveSight D2.1 Part 2), minus 24 W of compute;
+  * panel power: measured power curve of the AdaptiveSight lab rig, minus 24 W of compute;
   * AdaptiveSight rig with the panel OFF: measured 31.9 W;
-  * policy timing: policy engine v1.0 (D2.1 Part 3), updated to v1.1;
+  * policy timing: AdaptiveSight policy engine v1.1;
   * looks: AM4DOOH (Lumen Research / JCDecaux) and Ravnik & Solina (2013);
   * sensor errors: measured detector recall and gaze false-positive / false-negative rates.
 """

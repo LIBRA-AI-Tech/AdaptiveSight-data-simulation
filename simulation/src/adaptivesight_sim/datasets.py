@@ -38,8 +38,8 @@ DATA = Path("data")
 ATC_URL = "https://dil.atr.jp/crest2010_HRI/ATC_dataset/"
 ATC_ARCHIVES = ("atc-tracking-part1.7z", "atc-tracking-part2.7z")
 # Wednesdays and Sundays, 24 Oct 2012 - 6 Jan 2013 (all days in parts 1 and 2). The dataset's
-# list_of_days.txt marks 2012-12-09 as a day with partial tracking problems; it is kept so the
-# results match ELIAS AdaptiveSight D3.2.
+# list_of_days.txt marks 2012-12-09 as a day with partial tracking problems; it is kept, so the
+# results match the reference results in the README.
 ATC_DAYS = ("2012-10-24", "2012-10-28", "2012-10-31", "2012-11-04", "2012-11-07", "2012-11-11",
             "2012-11-14", "2012-11-18", "2012-11-21", "2012-11-25", "2012-11-28", "2012-12-02",
             "2012-12-05", "2012-12-09", "2012-12-12", "2012-12-16", "2012-12-19", "2012-12-23",

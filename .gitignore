@@ -1,6 +1,8 @@
-data/raw/
-data/cache/
-results/
+**/data/raw/
+**/data/cache/
+**/results/
 __pycache__/
 *.egg-info/
 .venv/
+**/sites/*/library_*.parquet
+**/sites/*/site.png

@@ -1,0 +1,16 @@
+{
+ "name": "example_hall",
+ "walkable": "walkable.wkt",
+ "doors": [
+  {"name": "street", "polygon": [[-1, 7], [1.5, 7], [1.5, 13], [-1, 13]], "in_share": 0.6, "out_share": 0.5},
+  {"name": "platform", "polygon": [[38.5, 6], [41, 6], [41, 14], [38.5, 14]], "in_share": 0.3, "out_share": 0.4},
+  {"name": "side", "polygon": [[14, 18.5], [20, 18.5], [20, 21], [14, 21]], "in_share": 0.1, "out_share": 0.1}
+ ],
+ "stops": [
+  {"name": "tickets", "polygon": [[8, 1], [14, 1], [14, 3], [8, 3]], "p": 0.2, "dwell_mean_s": 45, "dwell_sd_s": 25}
+ ],
+ "speed_mean": 1.2,
+ "speed_sd": 0.25,
+ "hours": [6, 22],
+ "footfall": "footfall.csv"
+}

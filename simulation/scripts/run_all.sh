@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full D3.2 set: for each site, the base case (3 seeds) and the one-at-a-time sensitivity runs
+# Full run set: for each site, the base case (3 seeds) and the one-at-a-time sensitivity runs
 # (seed 7), then the analysis. Usage: scripts/run_all.sh [JOBS]   (an ATC run needs about 7 GB)
 set -euo pipefail
 cd "$(dirname "$0")/.."
