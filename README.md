@@ -53,7 +53,8 @@ If you use the simulation path, also cite the pedestrian model that made the tra
 
 ## Licence
 
-The code is released under the MIT licence (see `LICENSE`). The datasets keep their own licences.
+The code is released under the MIT licence (see `LICENSE`). The documents in `docs/` are licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The datasets keep their own licences.
 JuPedSim (LGPL-3.0-or-later) and physped (BSD-3-Clause) are separate packages under their own licences;
 neither is included in this repository.
 
